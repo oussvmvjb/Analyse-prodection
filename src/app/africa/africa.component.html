@@ -1,0 +1,268 @@
+<!-- countries.component.html -->
+<div class="countries-container bg-light min-vh-100 py-4">
+  <!-- شريط البحث -->
+  <div class="container mb-4">
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0">
+            <i class="fas fa-search text-muted"></i>
+          </span>
+         
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- شبكة البطاقات -->
+  <div class="container">
+    <div class="row g-4">
+      <div 
+        *ngFor="let country of filteredCountries" 
+        class="col-12 col-sm-6 col-lg-4 col-xl-3">
+        
+        <div 
+          class="country-card card h-100 shadow-sm border-0"
+          (click)="onCountryClick(country)"
+          style="cursor: pointer; transition: all 0.3s ease;">
+          
+          <div class="card-body d-flex align-items-center p-3">
+            <div class="flag display-4 me-3">{{ country.flag }}</div>
+            
+            <div class="country-info flex-grow-1">
+              <h5 class="country-name card-title mb-1 text-dark fw-bold">
+                {{ country.nameAr }}
+              </h5>
+              <p class="country-name-en card-text text-muted small mb-0">
+                {{ country.name }}
+              </p>
+            </div>
+            
+            <div class="card-arrow text-muted fs-4">›</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- تفاصيل الدولة - Modal -->
+  <div 
+    *ngIf="selectedCountry" 
+    class="modal show d-block" 
+    tabindex="-1"
+    style="background-color: rgba(0,0,0,0.5)">
+    
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 shadow-lg">
+        
+        <!-- Modal Header -->
+        <div class="modal-header bg-primary text-white border-0 rounded-top">
+          <div class="d-flex align-items-center w-100">
+            <span class="display-6 me-3">{{ selectedCountry.flag }}</span>
+            <div class="flex-grow-1">
+              <h4 class="modal-title mb-0">{{ selectedCountry.nameAr }}</h4>
+              <p class="mb-0 opacity-75">{{ selectedCountry.name }}</p>
+            </div>
+            <button 
+              type="button" 
+              class="btn-close btn-close-white" 
+              (click)="closeDetails()"
+              aria-label="Close"></button>
+          </div>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="modal-body py-4">
+          
+          <!-- معلومات أساسية -->
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
+                <span class="fw-bold text-dark">العاصمة:</span>
+                <span class="badge bg-primary fs-6">{{ selectedCountry.capital }}</span>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
+                <span class="fw-bold text-dark">عدد السكان:</span>
+                <span class="badge bg-success fs-6">{{ selectedCountry.population }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- الوصف -->
+          <div class="mb-4">
+            <div class="p-3 bg-light rounded">
+              <h6 class="fw-bold text-dark mb-2">الوصف:</h6>
+              <p class="mb-0 text-muted lh-base">{{ selectedCountry.description }}</p>
+            </div>
+          </div>
+
+          <!-- بيانات الإنتاج الزراعي -->
+          <div class="agricultural-data">
+            <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+              <i class="fas fa-seedling me-2 text-success"></i>
+              الإنتاج الزراعي
+            </h5>
+
+            <!-- حالة التحميل -->
+            <div *ngIf="loading" class="text-center py-4">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">جاري التحميل...</span>
+              </div>
+              <p class="text-muted mt-2">جاري تحميل بيانات الإنتاج...</p>
+            </div>
+
+            <!-- بيانات الإنتاج -->
+            <div *ngIf="!loading && productionData.length > 0" class="row g-3">
+              
+              <!-- ملخص الإنتاج -->
+              <div class="col-12">
+                <div class="p-3 bg-success text-white rounded">
+                  <div class="row text-center">
+                    <div class="col-md-4">
+                      <h6 class="mb-1">إجمالي الإنتاج</h6>
+                      <h4 class="mb-0 fw-bold">{{ getTotalProduction() | number }} طن</h4>
+                    </div>
+                    <div class="col-md-4">
+                      <h6 class="mb-1">عدد المنتجات</h6>
+                      <h4 class="mb-0 fw-bold">{{ getUniqueProducts().length }}</h4>
+                    </div>
+                    <div class="col-md-4">
+                      <h6 class="mb-1">أعلى سنة إنتاج</h6>
+                      <h4 class="mb-0 fw-bold">{{ getTopYear() }}</h4>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- أهم المنتجات -->
+              <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                  <div class="card-header bg-white">
+                    <h6 class="mb-0 fw-bold">
+                      <i class="fas fa-trophy me-2 text-warning"></i>
+                      أهم المنتجات
+                    </h6>
+                  </div>
+                  <div class="card-body p-0">
+                    <div *ngFor="let product of getTopProducts(); let i = index" 
+                         class="product-item d-flex justify-content-between align-items-center p-3 border-bottom">
+                      <div class="d-flex align-items-center">
+                        <span class="badge bg-primary me-2">{{ i + 1 }}</span>
+                        <span class="fw-bold">{{ product.item }}</span>
+                      </div>
+                      <div class="text-end">
+                        <div class="fw-bold text-dark">{{ product.value | number }} طن</div>
+                        <small class="text-muted">سنة {{ product.year }}</small>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- جميع المنتجات -->
+              <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold">
+                      <i class="fas fa-list me-2 text-info"></i>
+                      جميع المنتجات
+                    </h6>
+                    <span class="badge bg-info">{{ productionData.length }}</span>
+                  </div>
+                  <div class="card-body p-0" style="max-height: 300px; overflow-y: auto;">
+                    <div *ngFor="let item of productionData" 
+                         class="product-item d-flex justify-content-between align-items-center p-3 border-bottom">
+                      <div>
+                        <div class="fw-bold text-dark">{{ item.item }}</div>
+                        <small class="text-muted">سنة {{ item.year }} • {{ item.unit }}</small>
+                      </div>
+                      <div class="text-end">
+                        <div class="fw-bold text-success">{{ item.value | number }} طن</div>
+                        <small class="text-muted" [ngClass]="{
+                          'text-success': item.flag === 'A',
+                          'text-warning': item.flag === 'E',
+                          'text-info': item.flag === 'I',
+                          'text-secondary': item.flag === 'X'
+                        }">
+                          {{ getFlagDescription(item.flag) }}
+                        </small>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- لا توجد بيانات -->
+            <div *ngIf="!loading && productionData.length === 0" class="text-center py-4">
+              <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+              <h6 class="text-muted">لا توجد بيانات إنتاج متاحة</h6>
+              <p class="text-muted small">لا توجد بيانات إنتاج زراعي مسجلة لهذه الدولة</p>
+            </div>
+
+          </div>
+
+          <!-- قسم الرسوم البيانية -->
+          <div *ngIf="chart" class="mt-4">
+            <div class="card border-0 shadow-sm">
+              <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-bold">
+                  <i class="fas fa-chart-line me-2 text-success"></i>
+                  الرسوم البيانية
+                </h6>
+                <div class="btn-group btn-group-sm" role="group">
+                  <button type="button" class="btn btn-outline-primary" (click)="switchChartType('trend')">
+                    <i class="fas fa-chart-line me-1"></i>التطور
+                  </button>
+                  <button type="button" class="btn btn-outline-success" (click)="switchChartType('comparison')">
+                    <i class="fas fa-chart-bar me-1"></i>المقارنة
+                  </button>
+                  <button type="button" class="btn btn-outline-info" (click)="switchChartType('distribution')">
+                    <i class="fas fa-chart-pie me-1"></i>التوزيع
+                  </button>
+                </div>
+              </div>
+              <div class="card-body">
+                <canvas #chartCanvas></canvas>
+              </div>
+            </div>
+          </div>
+<div *ngIf="productionData.length > 0">
+  <canvas #chartCanvas></canvas>
+</div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-outline-secondary" (click)="closeDetails()">
+            <i class="fas fa-times me-2"></i>إغلاق
+          </button>
+          
+          <div class="btn-group" role="group">
+            <button 
+              *ngIf="productionData.length > 0"
+              type="button" 
+              class="btn btn-primary"
+              (click)="downloadData()">
+              <i class="fas fa-download me-2"></i>تحميل البيانات
+            </button>
+            
+            <button 
+              *ngIf="productionData.length > 0"
+              type="button" 
+              class="btn btn-success"
+              (click)="generateGraphs()">
+              <i class="fas fa-chart-bar me-2"></i>عرض الرسوم البيانية
+            </button>
+          </div>
+        </div>
+
+
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,15 @@
+.product-card {
+  height: 100%;
+  min-height: 400px; // ارتفاع ثابت
+  display: flex;
+  flex-direction: column;
+}
+
+.product-img {
+  height: 400px;
+  object-fit: cover;
+  border-bottom: 1px solid #ddd;
+}
+.cursor-pointer {
+  cursor: pointer;
+}

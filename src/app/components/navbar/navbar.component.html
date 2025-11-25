@@ -1,0 +1,25 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3 fixed-top">
+  <a class="navbar-brand" routerLink="/"> Analyse prodection</a>
+
+  <!-- زر 3 شرطات للهاتف -->
+  <button
+    class="navbar-toggler d-lg-none"
+    type="button"
+    (click)="toggleMenu()"
+    aria-label="Toggle navigation"
+  >
+    <span class="navbar-toggler-icon"></span>
+  </button>
+
+  <!-- Navbar أفقية فقط في الكمبيوتر -->
+<div class="collapse navbar-collapse d-none d-lg-flex" id="navbarNav">
+    <ul class="navbar-nav me-auto" style="gap: 1.5rem; display: flex;">
+       
+         <li class="nav-item">
+            <a class="nav-link" routerLink="/africa"> africa</a>
+        </li>
+    </ul>
+</div>
+</nav>
+
+

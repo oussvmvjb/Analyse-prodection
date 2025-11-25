@@ -1,0 +1,38 @@
+<div class="container my-4">
+
+  <div class="row row-cols-2 row-cols-sm-2 row-cols-md-4 g-4">
+    <div class="col" *ngFor="let item of storeItems"
+  class="card product-card shadow-sm cursor-pointer" 
+  (click)="goToProduct(item.id)">
+  <img [src]="item.image" class="card-img-top product-img" alt="{{ item.name }}">
+  <div class="card-body">
+    <h5 class="card-title">{{ item.name }}</h5>
+    <p class="fw-bold">{{ item.price }} د.ت</p>
+    <button class="btn btn-primary w-100">أضف إلى السلة</button>
+        </div>
+      </div>
+    
+    <div class="col" *ngFor="let item of storeItems"
+  class="card product-card shadow-sm cursor-pointer" 
+  (click)="goToProduct(item.id)">
+  <img [src]="item.image" class="card-img-top product-img" alt="{{ item.name }}">
+  <div class="card-body">
+    <h5 class="card-title">{{ item.name }}</h5>
+    <p class="fw-bold">{{ item.price }} د.ت</p>
+    <button class="btn btn-primary w-100">أضف إلى السلة</button>
+        </div>
+      </div>
+   
+    <div class="col" *ngFor="let item of storeItems"
+  class="card product-card shadow-sm cursor-pointer" 
+  (click)="goToProduct(item.id)">
+  <img [src]="item.image" class="card-img-top product-img" alt="{{ item.name }}">
+  <div class="card-body">
+    <h5 class="card-title">{{ item.name }}</h5>
+    <p class="fw-bold">{{ item.price }} د.ت</p>
+    <button class="btn btn-primary w-100">أضف إلى السلة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
